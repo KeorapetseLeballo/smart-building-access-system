@@ -7,7 +7,13 @@ import {
   useState,
   type ReactNode,
 } from "react";
-import { api, clearTokens, login as apiLogin, type Role, type User } from "./api";
+import {
+  api,
+  login as apiLogin,
+  logoutAuth,
+  type Role,
+  type User,
+} from "./api";
 
 type AuthContextValue = {
   user: User | null;
@@ -47,7 +53,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
           if (!cancelled) setUser(next);
         })
         .catch(() => {
-          clearTokens();
+          void logoutAuth();
           if (!cancelled) setUser(null);
         })
         .finally(() => {
@@ -77,7 +83,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }, []);
 
   const logout = useCallback(() => {
-    clearTokens();
+    void logoutAuth();
     setUser(null);
   }, []);
 

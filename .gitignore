@@ -1,8 +1,6 @@
 # dependencies
-/node_modules
 /client/node_modules
-/.pnp
-.pnp.*
+/node_modules
 
 # testing
 /coverage
@@ -10,15 +8,8 @@
 **/__pycache__/
 *.py[cod]
 
-# next.js (legacy leftovers)
-/.next/
-/out/
-
 # vite
 /client/dist/
-
-# production
-/build
 
 # misc
 .DS_Store
@@ -39,17 +30,9 @@ yarn-error.log*
 /client/.env
 !/client/.env.example
 
-# vercel
-.vercel
-
 # typescript
 *.tsbuildinfo
-next-env.d.ts
 
-/src/generated/prisma
-
-.prisma-dev/
-.prisma-dev-data/
 /uploads/
 /services/media/
 /services/staticfiles/
@@ -57,3 +40,10 @@ next-env.d.ts
 # Cursor / agent local files
 /.cursor/
 /.tasks/
+
+# Supabase CLI local artifacts (config.toml is committed)
+/supabase/.branches
+/supabase/.temp
+/supabase/.env
+/supabase/.env.*
+!/supabase/.env.example
