@@ -1,5 +1,8 @@
 const API_BASE = import.meta.env.VITE_API_URL ?? "http://127.0.0.1:8000/api/v1";
 
+export const AUTH_PROVIDER =
+  (import.meta.env.VITE_AUTH_PROVIDER as string | undefined) ?? "local";
+
 export type Role = "ADMIN" | "RESIDENT" | "SECURITY";
 
 export type User = {
@@ -59,6 +62,19 @@ export async function apiForm<T>(path: string, form: FormData): Promise<T> {
 }
 
 export async function login(email: string, password: string) {
+  if (AUTH_PROVIDER === "supabase") {
+    const { getSupabase } = await import("./supabase");
+    const { data, error } = await getSupabase().auth.signInWithPassword({
+      email,
+      password,
+    });
+    if (error || !data.session?.access_token) {
+      throw new Error(error?.message ?? "Supabase sign-in failed");
+    }
+    setTokens(data.session.access_token);
+    return api<User>("/auth/me/");
+  }
+
   const data = await api<{ access: string; refresh: string; user: User }>(
     "/auth/login/",
     {
@@ -68,4 +84,16 @@ export async function login(email: string, password: string) {
   );
   setTokens(data.access, data.refresh);
   return data.user;
+}
+
+export async function logoutAuth() {
+  if (AUTH_PROVIDER === "supabase") {
+    try {
+      const { getSupabase } = await import("./supabase");
+      await getSupabase().auth.signOut();
+    } catch {
+      // Ignore missing client config on logout.
+    }
+  }
+  clearTokens();
 }

@@ -3,6 +3,8 @@ services:
     image: postgres:16-alpine
     container_name: sbas-postgres
     restart: unless-stopped
+    # Mode A (default): include profile with-db. Mode B (Supabase): omit it.
+    profiles: ["with-db"]
     environment:
       POSTGRES_USER: sbas
       POSTGRES_PASSWORD: sbas_dev_password
@@ -50,6 +52,7 @@ services:
     depends_on:
       db:
         condition: service_healthy
+        required: false
       redis:
         condition: service_healthy
 
@@ -85,6 +88,7 @@ services:
     depends_on:
       db:
         condition: service_healthy
+        required: false
       redis:
         condition: service_healthy
     profiles: ["workers"]

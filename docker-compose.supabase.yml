@@ -1,0 +1,28 @@
+# Mode B — local Supabase as Postgres + Auth.
+# Prerequisite: `supabase start` (DB on host :54322, API on :54321).
+#
+#   supabase start
+#   docker compose -f docker-compose.yml -f docker-compose.supabase.yml up --build -d
+#
+# Do not enable COMPOSE_PROFILES=with-db while using this override.
+
+services:
+  api:
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    environment:
+      DATABASE_URL: postgresql://postgres:postgres@host.docker.internal:54322/postgres
+      AUTH_PROVIDER: supabase
+      SUPABASE_URL: http://host.docker.internal:54321
+      SUPABASE_JWT_SECRET: ${SUPABASE_JWT_SECRET:-super-secret-jwt-token-with-at-least-32-characters-long}
+      SUPABASE_SERVICE_ROLE_KEY: ${SUPABASE_SERVICE_ROLE_KEY:-}
+
+  worker:
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    environment:
+      DATABASE_URL: postgresql://postgres:postgres@host.docker.internal:54322/postgres
+      AUTH_PROVIDER: supabase
+      SUPABASE_URL: http://host.docker.internal:54321
+      SUPABASE_JWT_SECRET: ${SUPABASE_JWT_SECRET:-super-secret-jwt-token-with-at-least-32-characters-long}
+      SUPABASE_SERVICE_ROLE_KEY: ${SUPABASE_SERVICE_ROLE_KEY:-}
