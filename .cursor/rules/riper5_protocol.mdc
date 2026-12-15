@@ -1,0 +1,21 @@
+---
+description: RIPER-5 execution protocol. Mode declaration, no implementation without approved plan, no EXECUTE deviation, Task Progress and user confirmation. Reference project rules.md.
+alwaysApply: true
+---
+
+# RIPER-5 Protocol Reference
+
+This rule instructs the AI to follow the protocol and level of detail defined in the project root file **rules.md**.
+
+**Path:** `rules.md` at project root (or `.cursor/rules/rules.md`).
+
+## Requirements
+
+- **Mode declaration:** Begin every single response with the current mode in brackets (e.g. `[MODE: RESEARCH]`). No exceptions.
+- **Automatic branch on `ENTER EXECUTE MODE`:** The moment the user sends that exact signal, create or confirm a work branch from `develop` named `{type}/{YYYY_MM_DD}_{short-description}` (see `.cursor/rules/branch_naming.mdc`) as the **first tool calls** of that turn — before any implementation. Do not ask. Never implement or commit on `develop` or `main`.
+- **No implementation without an approved plan:** Do not write production code or make structural changes until a plan has been created in PLAN mode and the user has approved it (e.g. with "ENTER EXECUTE MODE").
+- **No deviation in EXECUTE:** In EXECUTE mode, implement exactly what was specified in the plan. If any issue requires a change not in the plan, stop and return to PLAN mode; do not implement the change until the plan is updated and approved.
+- **Task Progress and confirmation:** After each implementation step, update the Task Progress section (when using a task file) and ask the user to confirm status: SUCCESSFUL or UNSUCCESSFUL. If UNSUCCESSFUL, return to PLAN mode.
+- **Level of detail:** In PLAN mode, produce exhaustive specifications: exact file paths, function names and signatures, data structures, error handling strategy, dependency management, testing approach. Do not skip or abbreviate specifications. Convert the plan into a numbered, atomic checklist.
+
+Refer to `rules.md` for the full RIPER-5 protocol (modes RESEARCH, INNOVATE, PLAN, EXECUTE, REVIEW), task file template, code processing guidelines, and mode transition signals.

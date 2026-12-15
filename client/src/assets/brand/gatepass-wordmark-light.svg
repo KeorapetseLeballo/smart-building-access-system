@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 220 40" fill="none" role="img" aria-label="GatePass">
+  <rect x="0" y="2" width="36" height="36" rx="8" fill="#242424"/>
+  <path d="M10 30V15.2L18 10l8 5.2V30h-5.2V20.8h-5.6V30H10Z" fill="#A88958"/>
+  <circle cx="18" cy="17.2" r="2.1" fill="#F8F8F6"/>
+  <path d="M18 17.2v4" stroke="#F8F8F6" stroke-width="1.6" stroke-linecap="round"/>
+  <text
+    x="48"
+    y="27"
+    fill="#242424"
+    font-family="IBM Plex Sans, system-ui, sans-serif"
+    font-size="22"
+    font-weight="600"
+    letter-spacing="0.04em"
+  >GatePass</text>
+</svg>

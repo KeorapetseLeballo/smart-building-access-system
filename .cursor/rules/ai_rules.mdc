@@ -1,0 +1,28 @@
+---
+description: AI-heavy work must be async, use queues, no blocking calls. Apply when implementing or reviewing AI/LLM features.
+globs: "**/*.py,**/*.ts,**/*.tsx"
+alwaysApply: false
+---
+
+# AI Rules
+
+## Async-Only for AI-Heavy Work
+
+All AI-heavy tasks must be implemented asynchronously. Do not block the request/response cycle on model inference or long-running AI operations. Use background tasks (e.g. Celery) or async endpoints with polling/webhooks.
+
+## Streaming Where Possible
+
+When the use case allows, prefer streaming responses (e.g. Server-Sent Events or chunked HTTP) for AI-generated content so the user sees progress and the system can avoid holding full responses in memory.
+
+## Queue Required for Heavy Inference
+
+Any non-trivial AI inference (e.g. summarization, generation, embeddings) must go through a queue (e.g. Celery with a broker). The API should enqueue a job and return an identifier or status URL; clients poll or receive callbacks. Do not run heavy inference in the web process.
+
+## No Blocking Synchronous AI Calls
+
+Do not perform synchronous AI calls (e.g. to an LLM or embedding API) inside the request/response path of a user-facing API. This leads to timeouts and poor scalability. Use the queue and async pattern above.
+
+## Token and Safety Enforcement
+
+- Enforce token or input/output size limits for AI features to avoid runaway cost and OOM.
+- Apply safety checks (e.g. content filters, PII stripping) as required by the spec or company policy. Document limits and checks in the architecture spec.

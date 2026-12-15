@@ -1,0 +1,49 @@
+@import "tailwindcss";
+
+/*
+  GatePass design tokens — Africrest Enigma–inspired palette.
+  Proportions: ~65% off-white/white · ~25% charcoal · ~7% grey · ~3% bronze.
+*/
+
+@theme {
+  --color-charcoal: #242424;
+  --color-offwhite: #f8f8f6;
+  --color-surface: #ffffff;
+  --color-bronze: #a88958;
+  --color-bronze-dark: #8f7349;
+  --color-grey: #eaeaea;
+  --color-muted: #6b6b6b;
+}
+
+:root {
+  font-family: "IBM Plex Sans", system-ui, sans-serif;
+  color: var(--color-charcoal);
+  background: var(--color-offwhite);
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  background: var(--color-offwhite);
+  color: var(--color-charcoal);
+}
+
+/* Shared form focus — bronze accent without per-input duplication */
+input:not([type="checkbox"]):not([type="radio"]):not([type="file"]),
+select,
+textarea {
+  background-color: var(--color-surface);
+  color: var(--color-charcoal);
+}
+
+input:not([type="checkbox"]):not([type="radio"]):not([type="file"]):focus,
+select:focus,
+textarea:focus {
+  outline: 2px solid var(--color-bronze);
+  outline-offset: 1px;
+  border-color: var(--color-bronze);
+}

@@ -1,0 +1,50 @@
+---
+description: Django REST Framework, serializers, service layer, Celery, Redis, env for secrets. Apply when editing backend/services code.
+globs: "services/**/*,api/**/*"
+alwaysApply: false
+---
+
+# Backend Rules
+
+## Package manager — Poetry only
+
+All Python work in `services/` uses **Poetry**. Run Django, pytest, and scripts as:
+
+```bash
+cd services && poetry run python manage.py <command>
+cd services && poetry run pytest
+cd services && poetry add <package>
+```
+
+Do **not** use bare `python`, `pip`, or system-site-packages. Install deps with `poetry install` in `services/`. MCP tools at the project root use a separate Poetry env — see `.cursor/rules/package_managers.mdc`.
+
+## Django REST Framework
+
+Use Django REST Framework (DRF) for all REST APIs. Use DRF views (APIView, ViewSet, or generics), URL routers, and permission classes. Do not expose raw Django views for API endpoints.
+
+## Serializers
+
+Use DRF serializers for request and response payloads. Do not pass raw dicts or ad-hoc structures from views to responses. Define serializers for each API contract; use them for validation and serialization.
+
+## Service Layer
+
+Implement business logic in a dedicated service layer (e.g. `api/services/` or per-app `services.py`). Views must only: validate input (via serializers), call services, and return serializer output. No business logic in views.
+
+## Celery for Async
+
+Use Celery (or equivalent) for asynchronous and background work. Configure a broker (e.g. Redis or RabbitMQ). Heavy or long-running tasks (including AI inference) must be enqueued as Celery tasks, not run in the web process.
+
+## Redis for Caching
+
+Use Redis for caching (e.g. Django cache backend, session store, or rate limiting). Do not rely solely on in-process or database-based caching for scalable features. Document cache keys and TTL in the spec where relevant.
+
+## Environment Variables for Secrets
+
+All secrets (API keys, database URLs, broker URLs, signing keys, OAuth client secrets) must be read from environment variables or a secure secret store. Do not hardcode secrets in code or commit them to the repository. Use `.env` or deployment env for local and production configuration.
+
+## OAuth (Google / Microsoft)
+
+- Manual OAuth code flow in `api/auth/oauth_views.py` (pattern from digicloud-portal): session `state`, redirect to provider, exchange code, upsert user, issue DRF token, redirect to `FRONTEND_URL` + `FRONTEND_AUTH_CALLBACK_PATH`.
+- Settings: `SOCIAL_AUTH_GOOGLE_OAUTH2_*`, `SOCIAL_AUTH_MICROSOFT_OAUTH2_*`, `FRONTEND_URL`, `CSRF_TRUSTED_ORIGINS`.
+- Provider redirect URIs must match nginx proxy path: `{FRONTEND_URL}/api/auth/{google|microsoft}/callback/`.
+- Compose passes OAuth env vars via `compose.dev.yml` / `compose.prod.yml` and root `.env`.

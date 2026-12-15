@@ -1,0 +1,13 @@
+---
+description: PR title is always the branch name. Bodies from /pr-message-writer must be summarized, omit file references, and always include Evidence with Screen recordings and screenshots.
+alwaysApply: false
+---
+# Pull request messages
+
+When writing or generating a PR title/body (especially via **pr-message-writer** / `/pr-message-writer`):
+
+- **PR title is always the current git branch name** (verbatim).
+- Keep the PR body **summarized** (why and behaviour).
+- Do **not** reference files (no paths or filenames).
+- **Always** include `## Evidence`.
+- **Always** include `### Screen recordings and screenshots` as a subsection **under** Evidence.

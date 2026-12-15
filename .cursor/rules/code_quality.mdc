@@ -1,0 +1,45 @@
+---
+description: Run pre-commit after code changes — ruff, eslint, prettier, poetry-check. Mandatory before considering work done.
+alwaysApply: true
+---
+
+# Pre-commit (Mandatory after changes)
+
+This repo uses **[pre-commit](https://pre-commit.com/)** at the project root (`.pre-commit-config.yaml`). Hooks cover YAML/JSON checks, **Ruff** (Python lint + format), **poetry-check** (`services/`), **ESLint** and **Prettier** (`client/`).
+
+## When to run
+
+After **any** code change (backend, frontend, MCP, or config), before marking a task complete or preparing a commit:
+
+```bash
+cd services && poetry run pre-commit run --all-files
+```
+
+Run from the repo after edits. Use Poetry because `pre-commit` is installed in the `services/` Poetry env.
+
+**Faster (staged files only):**
+
+```bash
+cd services && poetry run pre-commit run
+```
+
+## One-time setup (humans)
+
+```bash
+cd services && poetry run pre-commit install
+```
+
+Installs git hooks so commits run checks automatically.
+
+## If hooks fail
+
+1. Read the hook output — many hooks auto-fix (ruff `--fix`, prettier, trailing whitespace).
+2. Re-run `pre-commit run --all-files` until all hooks pass.
+3. Do **not** skip hooks with `--no-verify` unless the user explicitly requests it.
+4. Fix remaining issues manually; do not disable hooks to “make it green.”
+
+## Agent checklist (end of implementation)
+
+1. Run `cd services && poetry run pre-commit run --all-files`.
+2. If files were auto-formatted, include them in the change set.
+3. Report pass/fail in the task summary.

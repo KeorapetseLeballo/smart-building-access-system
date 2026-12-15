@@ -1,0 +1,41 @@
+---
+description: Every feature must pass security review, performance scan, architecture compliance, API contract validation. Apply when completing or reviewing a feature.
+alwaysApply: false
+---
+
+# Validation Rules
+
+Every feature must pass the following before it is considered complete. The QA Validator MCP (or equivalent checks) should cover these areas.
+
+## Security Review
+
+- No secrets or credentials in code or in version control. All sensitive configuration via environment or secret store.
+- Authentication and authorization applied to sensitive endpoints; no unauthorized access to data or actions.
+- Input validation and sanitization to prevent injection and unsafe data handling. Use serializers and validated types.
+
+## Performance Risk Scan
+
+- No N+1 queries; use `select_related`/`prefetch_related` or equivalent where appropriate.
+- No blocking or long-running work in the request/response path; heavy work in a queue.
+- Caching strategy applied where the spec requires it; cache invalidation considered.
+- Payload and response sizes reasonable; no unbounded lists or oversized responses without pagination.
+
+## Architecture Compliance
+
+- Code conforms to the architecture and frontend/backend rules. Business logic in the service layer; views thin; frontend typed and modular.
+- Dependencies and layers respected; no bypassing of the intended boundaries (e.g. no direct DB access from views when a service layer exists).
+
+## API Contract Validation
+
+- API request/response shapes match the spec and the defined serializers/types. No undocumented fields or breaking changes without a spec update.
+- Contract tests or schema checks (e.g. OpenAPI/Swagger) used where applicable to detect drift between frontend types and backend contracts.
+
+## Pre-commit (code quality)
+
+Before a feature is complete, run pre-commit from the repo:
+
+```bash
+cd services && poetry run pre-commit run --all-files
+```
+
+All hooks must pass (Ruff, ESLint, Prettier, poetry-check, etc.). See `.cursor/rules/code_quality.mdc`.

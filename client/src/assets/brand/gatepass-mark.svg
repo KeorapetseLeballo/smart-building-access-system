@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" fill="none" role="img" aria-label="GatePass">
+  <!-- Original GatePass mark: building silhouette + access notch. Not affiliated with Africrest. -->
+  <rect width="48" height="48" rx="10" fill="#242424"/>
+  <path
+    d="M14 36V16.5L24 10l10 6.5V36h-6.5V24.5h-7V36H14Z"
+    fill="#A88958"
+  />
+  <path
+    d="M24 22.25a2.75 2.75 0 1 0 0-5.5 2.75 2.75 0 0 0 0 5.5Z"
+    fill="#F8F8F6"
+  />
+  <path
+    d="M24 22.25v5.25"
+    stroke="#F8F8F6"
+    stroke-width="2"
+    stroke-linecap="round"
+  />
+</svg>
