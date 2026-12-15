@@ -54,5 +54,6 @@ next-env.d.ts
 /services/media/
 /services/staticfiles/
 
-# local agent debug logs
-.cursor/debug-*.log
+# Cursor / agent local files
+/.cursor/
+/.tasks/
