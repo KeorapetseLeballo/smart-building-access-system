@@ -4,8 +4,28 @@ from django.db import models
 from apps.common.ids import generate_cuid
 
 
+class Organisation(models.Model):
+    id = models.CharField(primary_key=True, max_length=36, default=generate_cuid, editable=False)
+    name = models.CharField(max_length=120)
+    is_active = models.BooleanField(default=True, db_index=True)
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        db_table = "organisations"
+        ordering = ["name"]
+
+    def __str__(self) -> str:
+        return self.name
+
+
 class Building(models.Model):
     id = models.CharField(primary_key=True, max_length=36, default=generate_cuid, editable=False)
+    organisation = models.ForeignKey(
+        Organisation,
+        on_delete=models.CASCADE,
+        related_name="buildings",
+    )
     name = models.CharField(max_length=120)
     address = models.CharField(max_length=255)
     latitude = models.FloatField(blank=True, null=True)
@@ -18,6 +38,9 @@ class Building(models.Model):
     class Meta:
         db_table = "buildings"
         ordering = ["name"]
+        indexes = [
+            models.Index(fields=["organisation"]),
+        ]
 
     def __str__(self) -> str:
         return self.name
@@ -80,6 +103,36 @@ class BuildingSecurity(models.Model):
 
     def __str__(self) -> str:
         return f"{self.user_id} security @ {self.building_id}"
+
+
+class BuildingManager(models.Model):
+    """Per-building assignment for building managers."""
+
+    id = models.CharField(primary_key=True, max_length=36, default=generate_cuid, editable=False)
+    building = models.ForeignKey(Building, on_delete=models.CASCADE, related_name="managers")
+    user = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.CASCADE,
+        related_name="building_managers",
+    )
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        db_table = "building_managers"
+        constraints = [
+            models.UniqueConstraint(
+                fields=["building", "user"],
+                name="unique_building_manager",
+            )
+        ]
+        indexes = [
+            models.Index(fields=["building"]),
+            models.Index(fields=["user"]),
+        ]
+
+    def __str__(self) -> str:
+        return f"{self.user_id} manager @ {self.building_id}"
 
 
 class AccessPolicy(models.Model):

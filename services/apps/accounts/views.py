@@ -5,7 +5,7 @@ from rest_framework.response import Response
 from rest_framework.views import APIView
 from rest_framework_simplejwt.tokens import RefreshToken
 
-from apps.accounts.permissions import IsAdmin
+from apps.accounts.permissions import IsOrgStaff
 from apps.accounts.serializers import (
     CreateUserSerializer,
     LoginSerializer,
@@ -50,16 +50,26 @@ class MeView(APIView):
     permission_classes = [IsAuthenticated]
 
     def get(self, request):
-        return Response(UserPublicSerializer(request.user).data)
+        user = (
+            type(request.user)
+            .objects.select_related("organisation")
+            .prefetch_related(
+                "building_residents__building",
+                "building_security__building",
+                "building_managers__building",
+            )
+            .get(pk=request.user.pk)
+        )
+        return Response(UserPublicSerializer(user).data)
 
 
 class UserListCreateView(APIView):
-    permission_classes = [IsAdmin]
+    permission_classes = [IsOrgStaff]
 
     def get(self, request):
         role = request.query_params.get("role")
-        if role not in ("RESIDENT", "SECURITY"):
-            raise GatePassError("Query param role must be RESIDENT or SECURITY")
+        if role not in ("RESIDENT", "SECURITY", "BUILDING_MANAGER"):
+            raise GatePassError("Query param role must be RESIDENT, SECURITY, or BUILDING_MANAGER")
         is_active_param = request.query_params.get("isActive") or request.query_params.get(
             "is_active"
         )
@@ -71,33 +81,33 @@ class UserListCreateView(APIView):
                 is_active = False
             else:
                 raise GatePassError("Query param isActive must be true or false")
-        users = list_users_by_role(role, is_active=is_active)
+        users = list_users_by_role(role, request.user, is_active=is_active)
         return Response(UserPublicSerializer(users, many=True).data)
 
     def post(self, request):
         serializer = CreateUserSerializer(data=request.data)
         serializer.is_valid(raise_exception=True)
-        user = create_user(serializer.validated_data, request.user.id)
-        user = get_user(user.id)
+        user = create_user(serializer.validated_data, request.user)
+        user = get_user(user.id, actor=request.user)
         return Response(UserPublicSerializer(user).data, status=status.HTTP_201_CREATED)
 
 
 class UserDetailView(APIView):
-    permission_classes = [IsAdmin]
+    permission_classes = [IsOrgStaff]
 
     def get(self, request, user_id: str):
-        return Response(UserPublicSerializer(get_user(user_id)).data)
+        return Response(UserPublicSerializer(get_user(user_id, actor=request.user)).data)
 
     def patch(self, request, user_id: str):
         serializer = UpdateUserSerializer(data=request.data, partial=True)
         serializer.is_valid(raise_exception=True)
-        user = update_user(user_id, serializer.validated_data, request.user.id)
-        user = get_user(user.id)
+        user = update_user(user_id, serializer.validated_data, request.user)
+        user = get_user(user.id, actor=request.user)
         return Response(UserPublicSerializer(user).data)
 
 
 class DashboardView(APIView):
-    permission_classes = [IsAdmin]
+    permission_classes = [IsOrgStaff]
 
     def get(self, request):
-        return Response(get_dashboard_counts())
+        return Response(get_dashboard_counts(request.user))

@@ -1,6 +1,17 @@
 from rest_framework import serializers
 
-from apps.buildings.models import AccessPolicy, Building
+from apps.buildings.models import AccessPolicy, Building, Organisation
+
+
+class OrganisationSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = Organisation
+        fields = ["id", "name", "is_active", "created_at", "updated_at"]
+
+
+class OrganisationWriteSerializer(serializers.Serializer):
+    name = serializers.CharField(max_length=120)
+    is_active = serializers.BooleanField(required=False, default=True)
 
 
 class AccessPolicySerializer(serializers.ModelSerializer):
@@ -20,11 +31,15 @@ class AccessPolicySerializer(serializers.ModelSerializer):
 class BuildingSerializer(serializers.ModelSerializer):
     access_policy = AccessPolicySerializer(read_only=True)
     residents_count = serializers.SerializerMethodField()
+    organisation_id = serializers.CharField(read_only=True)
+    organisation_name = serializers.SerializerMethodField()
 
     class Meta:
         model = Building
         fields = [
             "id",
+            "organisation_id",
+            "organisation_name",
             "name",
             "address",
             "latitude",
@@ -37,6 +52,10 @@ class BuildingSerializer(serializers.ModelSerializer):
             "residents_count",
         ]
 
+    def get_organisation_name(self, obj: Building) -> str | None:
+        org = getattr(obj, "organisation", None)
+        return org.name if org else None
+
     def get_residents_count(self, obj: Building) -> int:
         return obj.residents.count()
 
@@ -44,6 +63,7 @@ class BuildingSerializer(serializers.ModelSerializer):
 class BuildingWriteSerializer(serializers.Serializer):
     name = serializers.CharField(max_length=120)
     address = serializers.CharField(max_length=255)
+    organisation_id = serializers.CharField(required=False, allow_null=True)
     latitude = serializers.FloatField(required=False, allow_null=True)
     longitude = serializers.FloatField(required=False, allow_null=True)
     geofence_radius_meters = serializers.IntegerField(required=False, allow_null=True, min_value=10)

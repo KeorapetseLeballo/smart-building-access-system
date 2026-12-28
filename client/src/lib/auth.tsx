@@ -26,7 +26,9 @@ type AuthContextValue = {
 const AuthContext = createContext<AuthContextValue | null>(null);
 
 export function homePathForRole(role: Role) {
+  if (role === "PLATFORM_SUPER_ADMIN") return "/platform";
   if (role === "ADMIN") return "/admin";
+  if (role === "BUILDING_MANAGER") return "/manager";
   if (role === "SECURITY") return "/security";
   return "/resident";
 }

@@ -21,7 +21,7 @@ export function AppShell({
     <div className="min-h-screen bg-offwhite">
       <div className="mx-auto flex min-h-screen max-w-7xl md:gap-6 md:px-6 md:py-6">
         <aside
-          className={`fixed inset-y-0 left-0 z-40 w-72 bg-charcoal text-white transition-transform md:static md:translate-x-0 md:rounded-2xl ${
+          className={`fixed inset-y-0 left-0 z-40 w-72 bg-navy text-white transition-transform md:static md:translate-x-0 md:rounded-2xl ${
             open ? "translate-x-0" : "-translate-x-full"
           }`}
         >

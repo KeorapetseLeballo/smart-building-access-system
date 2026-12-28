@@ -1,4 +1,4 @@
-from datetime import UTC, date, datetime, timedelta
+from datetime import date, datetime, timedelta
 from zoneinfo import ZoneInfo
 
 from django.db import transaction
@@ -21,13 +21,14 @@ from apps.common.exceptions import GatePassError
 VISIT_TZ = ZoneInfo("Africa/Johannesburg")
 
 
-def _start_of_utc_day(moment: datetime | None = None) -> datetime:
+def _start_of_sa_day(moment: datetime | None = None) -> datetime:
     moment = moment or dj_timezone.now()
-    return datetime(moment.year, moment.month, moment.day, tzinfo=UTC)
+    local = moment.astimezone(VISIT_TZ)
+    return datetime(local.year, local.month, local.day, tzinfo=VISIT_TZ)
 
 
-def _end_of_utc_day(moment: datetime | None = None) -> datetime:
-    return _start_of_utc_day(moment) + timedelta(days=1)
+def _end_of_sa_day(moment: datetime | None = None) -> datetime:
+    return _start_of_sa_day(moment) + timedelta(days=1)
 
 
 def assert_resident_building(resident_id: str, building_id: str) -> BuildingResident:
@@ -49,8 +50,8 @@ def count_invitations_created_today(resident_id: str) -> int:
     return (
         Invitation.objects.filter(
             resident_id=resident_id,
-            created_at__gte=_start_of_utc_day(),
-            created_at__lt=_end_of_utc_day(),
+            created_at__gte=_start_of_sa_day(),
+            created_at__lt=_end_of_sa_day(),
         )
         .exclude(status=InvitationStatus.CANCELLED)
         .count()

@@ -1,18 +1,27 @@
 @import "tailwindcss";
 
 /*
-  GatePass design tokens — Africrest Enigma–inspired palette.
-  Proportions: ~65% off-white/white · ~25% charcoal · ~7% grey · ~3% bronze.
+  GatePass design tokens — property-technology SaaS.
+  Surfaces: off-white/white · Nav: charcoal/navy · Accents: blue primary · Status colours.
 */
 
 @theme {
-  --color-charcoal: #242424;
-  --color-offwhite: #f8f8f6;
+  --color-charcoal: #1e293b;
+  --color-navy: #0f172a;
+  --color-offwhite: #f8fafc;
   --color-surface: #ffffff;
-  --color-bronze: #a88958;
-  --color-bronze-dark: #8f7349;
-  --color-grey: #eaeaea;
-  --color-muted: #6b6b6b;
+  --color-bronze: #2563eb;
+  --color-bronze-dark: #1d4ed8;
+  --color-grey: #e2e8f0;
+  --color-muted: #64748b;
+  --color-success: #15803d;
+  --color-success-bg: #dcfce7;
+  --color-warning: #b45309;
+  --color-warning-bg: #fef3c7;
+  --color-danger: #b91c1c;
+  --color-danger-bg: #fee2e2;
+  --color-info: #1d4ed8;
+  --color-info-bg: #dbeafe;
 }
 
 :root {
@@ -32,7 +41,6 @@ body {
   color: var(--color-charcoal);
 }
 
-/* Shared form focus — bronze accent without per-input duplication */
 input:not([type="checkbox"]):not([type="radio"]):not([type="file"]),
 select,
 textarea {

@@ -94,7 +94,7 @@ AUTH_PASSWORD_VALIDATORS = [
 ]
 
 LANGUAGE_CODE = "en-za"
-TIME_ZONE = "UTC"
+TIME_ZONE = "Africa/Johannesburg"
 USE_I18N = True
 USE_TZ = True
 
@@ -103,6 +103,11 @@ STATIC_ROOT = BASE_DIR / "staticfiles"
 MEDIA_URL = "/media/"
 MEDIA_ROOT = BASE_DIR / "media"
 DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
+
+# local = MEDIA_ROOT disk; supabase = private Storage bucket via service role
+FILE_STORAGE_BACKEND = env("FILE_STORAGE_BACKEND", default="local")
+SUPABASE_STORAGE_BUCKET = env("SUPABASE_STORAGE_BUCKET", default="visitor-photos")
+SUPABASE_SIGNED_URL_EXPIRES_SECONDS = env.int("SUPABASE_SIGNED_URL_EXPIRES_SECONDS", default=300)
 
 CORS_ALLOWED_ORIGINS = env.list(
     "CORS_ALLOWED_ORIGINS",

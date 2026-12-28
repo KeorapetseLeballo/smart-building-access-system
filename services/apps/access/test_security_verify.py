@@ -15,15 +15,22 @@ from apps.access.models import (
 )
 from apps.access.security_services import record_entry
 from apps.accounts.models import Role, User
-from apps.buildings.models import AccessPolicy, Building, BuildingResident, BuildingSecurity
+from apps.buildings.models import (
+    AccessPolicy,
+    Building,
+    BuildingResident,
+    BuildingSecurity,
+    Organisation,
+)
 from apps.common.exceptions import GatePassError
 
 
 @pytest.fixture
 def world(db):
-    building_a = Building.objects.create(name="Building A", address="1 A Street")
+    org = Organisation.objects.create(name="Test Org")
+    building_a = Building.objects.create(organisation=org, name="Building A", address="1 A Street")
     AccessPolicy.objects.create(building=building_a)
-    building_b = Building.objects.create(name="Building B", address="2 B Street")
+    building_b = Building.objects.create(organisation=org, name="Building B", address="2 B Street")
     AccessPolicy.objects.create(building=building_b)
 
     resident = User.objects.create_user(

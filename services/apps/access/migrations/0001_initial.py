@@ -5,76 +5,154 @@ from django.db import migrations, models
 
 
 class Migration(migrations.Migration):
-
     initial = True
 
-    dependencies = [
-    ]
+    dependencies = []
 
     operations = [
         migrations.CreateModel(
-            name='AccessCredential',
+            name="AccessCredential",
             fields=[
-                ('id', models.CharField(default=apps.common.ids.generate_cuid, editable=False, max_length=36, primary_key=True, serialize=False)),
-                ('code_hash', models.CharField(max_length=255)),
-                ('code_lookup', models.CharField(db_index=True, max_length=64)),
-                ('redeemed_at', models.DateTimeField(blank=True, null=True)),
-                ('created_at', models.DateTimeField(auto_now_add=True)),
+                (
+                    "id",
+                    models.CharField(
+                        default=apps.common.ids.generate_cuid,
+                        editable=False,
+                        max_length=36,
+                        primary_key=True,
+                        serialize=False,
+                    ),
+                ),
+                ("code_hash", models.CharField(max_length=255)),
+                ("code_lookup", models.CharField(db_index=True, max_length=64)),
+                ("redeemed_at", models.DateTimeField(blank=True, null=True)),
+                ("created_at", models.DateTimeField(auto_now_add=True)),
             ],
             options={
-                'db_table': 'access_credentials',
+                "db_table": "access_credentials",
             },
         ),
         migrations.CreateModel(
-            name='AccessEvent',
+            name="AccessEvent",
             fields=[
-                ('id', models.CharField(default=apps.common.ids.generate_cuid, editable=False, max_length=36, primary_key=True, serialize=False)),
-                ('event_type', models.CharField(choices=[('ENTRY', 'Entry'), ('EXIT', 'Exit'), ('MANUAL_OVERRIDE', 'Manual override')], max_length=32)),
-                ('event_timestamp', models.DateTimeField(auto_now_add=True)),
-                ('notes', models.TextField(blank=True, null=True)),
+                (
+                    "id",
+                    models.CharField(
+                        default=apps.common.ids.generate_cuid,
+                        editable=False,
+                        max_length=36,
+                        primary_key=True,
+                        serialize=False,
+                    ),
+                ),
+                (
+                    "event_type",
+                    models.CharField(
+                        choices=[
+                            ("ENTRY", "Entry"),
+                            ("EXIT", "Exit"),
+                            ("MANUAL_OVERRIDE", "Manual override"),
+                        ],
+                        max_length=32,
+                    ),
+                ),
+                ("event_timestamp", models.DateTimeField(auto_now_add=True)),
+                ("notes", models.TextField(blank=True, null=True)),
             ],
             options={
-                'db_table': 'access_events',
+                "db_table": "access_events",
             },
         ),
         migrations.CreateModel(
-            name='Invitation',
+            name="Invitation",
             fields=[
-                ('id', models.CharField(default=apps.common.ids.generate_cuid, editable=False, max_length=36, primary_key=True, serialize=False)),
-                ('invitation_type', models.CharField(choices=[('RESIDENT_VISITOR', 'Resident visitor'), ('DELIVERY', 'Delivery'), ('UBER', 'Ride-share')], max_length=32)),
-                ('status', models.CharField(choices=[('PENDING', 'Pending'), ('ACTIVE', 'Active'), ('ENTERED', 'Entered'), ('COMPLETED', 'Completed'), ('EXPIRED', 'Expired'), ('CANCELLED', 'Cancelled')], db_index=True, default='PENDING', max_length=20)),
-                ('valid_from', models.DateTimeField()),
-                ('expires_at', models.DateTimeField()),
-                ('description', models.TextField(blank=True, null=True)),
-                ('created_at', models.DateTimeField(auto_now_add=True)),
-                ('updated_at', models.DateTimeField(auto_now=True)),
+                (
+                    "id",
+                    models.CharField(
+                        default=apps.common.ids.generate_cuid,
+                        editable=False,
+                        max_length=36,
+                        primary_key=True,
+                        serialize=False,
+                    ),
+                ),
+                (
+                    "invitation_type",
+                    models.CharField(
+                        choices=[
+                            ("RESIDENT_VISITOR", "Resident visitor"),
+                            ("DELIVERY", "Delivery"),
+                            ("UBER", "Ride-share"),
+                        ],
+                        max_length=32,
+                    ),
+                ),
+                (
+                    "status",
+                    models.CharField(
+                        choices=[
+                            ("PENDING", "Pending"),
+                            ("ACTIVE", "Active"),
+                            ("ENTERED", "Entered"),
+                            ("COMPLETED", "Completed"),
+                            ("EXPIRED", "Expired"),
+                            ("CANCELLED", "Cancelled"),
+                        ],
+                        db_index=True,
+                        default="PENDING",
+                        max_length=20,
+                    ),
+                ),
+                ("valid_from", models.DateTimeField()),
+                ("expires_at", models.DateTimeField()),
+                ("description", models.TextField(blank=True, null=True)),
+                ("created_at", models.DateTimeField(auto_now_add=True)),
+                ("updated_at", models.DateTimeField(auto_now=True)),
             ],
             options={
-                'db_table': 'invitations',
+                "db_table": "invitations",
             },
         ),
         migrations.CreateModel(
-            name='Visitor',
+            name="Visitor",
             fields=[
-                ('id', models.CharField(default=apps.common.ids.generate_cuid, editable=False, max_length=36, primary_key=True, serialize=False)),
-                ('full_name', models.CharField(max_length=120)),
-                ('phone', models.CharField(blank=True, max_length=40, null=True)),
-                ('created_at', models.DateTimeField(auto_now_add=True)),
-                ('updated_at', models.DateTimeField(auto_now=True)),
+                (
+                    "id",
+                    models.CharField(
+                        default=apps.common.ids.generate_cuid,
+                        editable=False,
+                        max_length=36,
+                        primary_key=True,
+                        serialize=False,
+                    ),
+                ),
+                ("full_name", models.CharField(max_length=120)),
+                ("phone", models.CharField(blank=True, max_length=40, null=True)),
+                ("created_at", models.DateTimeField(auto_now_add=True)),
+                ("updated_at", models.DateTimeField(auto_now=True)),
             ],
             options={
-                'db_table': 'visitors',
+                "db_table": "visitors",
             },
         ),
         migrations.CreateModel(
-            name='VisitorPhoto',
+            name="VisitorPhoto",
             fields=[
-                ('id', models.CharField(default=apps.common.ids.generate_cuid, editable=False, max_length=36, primary_key=True, serialize=False)),
-                ('storage_path', models.CharField(max_length=512)),
-                ('captured_at', models.DateTimeField(auto_now_add=True)),
+                (
+                    "id",
+                    models.CharField(
+                        default=apps.common.ids.generate_cuid,
+                        editable=False,
+                        max_length=36,
+                        primary_key=True,
+                        serialize=False,
+                    ),
+                ),
+                ("storage_path", models.CharField(max_length=512)),
+                ("captured_at", models.DateTimeField(auto_now_add=True)),
             ],
             options={
-                'db_table': 'visitor_photos',
+                "db_table": "visitor_photos",
             },
         ),
     ]

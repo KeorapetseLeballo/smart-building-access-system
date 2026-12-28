@@ -13,13 +13,20 @@ from apps.access.models import (
     Visitor,
 )
 from apps.accounts.models import Role, User
-from apps.buildings.models import AccessPolicy, Building, BuildingResident, BuildingSecurity
+from apps.buildings.models import (
+    AccessPolicy,
+    Building,
+    BuildingResident,
+    BuildingSecurity,
+    Organisation,
+)
 from apps.notifications.models import Notification
 
 
 @pytest.fixture
 def notify_world(db):
-    building = Building.objects.create(name="Notify Bldg", address="9 Alert St")
+    org = Organisation.objects.create(name="Notify Org")
+    building = Building.objects.create(organisation=org, name="Notify Bldg", address="9 Alert St")
     AccessPolicy.objects.create(building=building)
     resident = User.objects.create_user(
         email="res-notify@test.local",

@@ -5,7 +5,9 @@ from apps.common.ids import generate_cuid
 
 
 class Role(models.TextChoices):
-    ADMIN = "ADMIN", "Administrator"
+    PLATFORM_SUPER_ADMIN = "PLATFORM_SUPER_ADMIN", "Platform super admin"
+    ADMIN = "ADMIN", "Organisation administrator"
+    BUILDING_MANAGER = "BUILDING_MANAGER", "Building manager"
     RESIDENT = "RESIDENT", "Resident"
     SECURITY = "SECURITY", "Security"
 
@@ -24,7 +26,7 @@ class UserManager(BaseUserManager):
         return user
 
     def create_superuser(self, email: str, password: str | None = None, **extra_fields):
-        extra_fields.setdefault("role", Role.ADMIN)
+        extra_fields.setdefault("role", Role.PLATFORM_SUPER_ADMIN)
         extra_fields.setdefault("is_staff", True)
         extra_fields.setdefault("is_superuser", True)
         extra_fields.setdefault("is_active", True)
@@ -36,7 +38,15 @@ class User(AbstractBaseUser, PermissionsMixin):
     email = models.EmailField(unique=True)
     full_name = models.CharField(max_length=120)
     phone = models.CharField(max_length=40, blank=True, null=True)
-    role = models.CharField(max_length=20, choices=Role.choices, db_index=True)
+    role = models.CharField(max_length=32, choices=Role.choices, db_index=True)
+    organisation = models.ForeignKey(
+        "buildings.Organisation",
+        on_delete=models.SET_NULL,
+        blank=True,
+        null=True,
+        related_name="users",
+        help_text="Required for organisation admins; optional context for others.",
+    )
     is_active = models.BooleanField(default=True, db_index=True)
     is_staff = models.BooleanField(default=False)
     supabase_user_id = models.CharField(

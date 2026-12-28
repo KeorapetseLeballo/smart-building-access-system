@@ -77,7 +77,8 @@ export function LoginPage() {
           {saving ? "Signing in…" : "Sign in"}
         </button>
         <p className="mt-4 text-xs text-muted">
-          Demo: admin@gatepass.local / Password123!
+          Demo password Password123! — platform@ / admin@ / manager@ /
+          resident1@ / security1@gatepass.local
         </p>
       </form>
     </div>

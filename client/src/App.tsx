@@ -1,9 +1,12 @@
 import { Navigate, Route, Routes } from "react-router-dom";
 import { AppShell } from "./components/AppShell";
+import { ToastProvider } from "./components/ui/ToastProvider";
 import { AuthProvider, homePathForRole, useAuth } from "./lib/auth";
 import { AdminDashboard } from "./pages/AdminDashboard";
 import { BuildingsPage } from "./pages/BuildingsPage";
 import { LoginPage } from "./pages/LoginPage";
+import { ManagerDashboard } from "./pages/ManagerDashboard";
+import { PlatformDashboard } from "./pages/PlatformDashboard";
 import { ResidentDashboard } from "./pages/ResidentDashboard";
 import { ResidentNotificationsPage } from "./pages/ResidentNotificationsPage";
 import { ResidentsPage } from "./pages/ResidentsPage";
@@ -37,11 +40,24 @@ function AppRoutes() {
     <Routes>
       <Route path="/login" element={<LoginPage />} />
       <Route
+        path="/platform"
+        element={
+          <RequireAuth roles={["PLATFORM_SUPER_ADMIN"]}>
+            <AppShell
+              title="Platform"
+              navItems={[{ to: "/platform", label: "Organisations" }]}
+            />
+          </RequireAuth>
+        }
+      >
+        <Route index element={<PlatformDashboard />} />
+      </Route>
+      <Route
         path="/admin"
         element={
           <RequireAuth roles={["ADMIN"]}>
             <AppShell
-              title="Administrator"
+              title="Organisation admin"
               navItems={[
                 { to: "/admin", label: "Dashboard" },
                 { to: "/admin/buildings", label: "Buildings" },
@@ -53,6 +69,27 @@ function AppRoutes() {
         }
       >
         <Route index element={<AdminDashboard />} />
+        <Route path="buildings" element={<BuildingsPage />} />
+        <Route path="residents" element={<ResidentsPage />} />
+        <Route path="security" element={<SecurityStaffPage />} />
+      </Route>
+      <Route
+        path="/manager"
+        element={
+          <RequireAuth roles={["BUILDING_MANAGER"]}>
+            <AppShell
+              title="Building manager"
+              navItems={[
+                { to: "/manager", label: "Dashboard" },
+                { to: "/manager/buildings", label: "Buildings" },
+                { to: "/manager/residents", label: "Residents" },
+                { to: "/manager/security", label: "Security" },
+              ]}
+            />
+          </RequireAuth>
+        }
+      >
+        <Route index element={<ManagerDashboard />} />
         <Route path="buildings" element={<BuildingsPage />} />
         <Route path="residents" element={<ResidentsPage />} />
         <Route path="security" element={<SecurityStaffPage />} />
@@ -83,8 +120,8 @@ function AppRoutes() {
             <AppShell
               title="Security desk"
               navItems={[
-                { to: "/security", label: "Dashboard" },
-                { to: "/security/verify", label: "Verify code" },
+                { to: "/security", label: "Verify code" },
+                { to: "/security/overview", label: "Overview" },
                 { to: "/security/inside", label: "Inside" },
                 { to: "/security/overdue", label: "Overdue" },
               ]}
@@ -92,8 +129,9 @@ function AppRoutes() {
           </RequireAuth>
         }
       >
-        <Route index element={<SecurityDashboard />} />
+        <Route index element={<SecurityVerifyPage />} />
         <Route path="verify" element={<SecurityVerifyPage />} />
+        <Route path="overview" element={<SecurityDashboard />} />
         <Route path="inside" element={<SecurityInsidePage />} />
         <Route path="overdue" element={<SecurityOverduePage />} />
       </Route>
@@ -115,7 +153,9 @@ function AppRoutes() {
 export default function App() {
   return (
     <AuthProvider>
-      <AppRoutes />
+      <ToastProvider>
+        <AppRoutes />
+      </ToastProvider>
     </AuthProvider>
   );
 }

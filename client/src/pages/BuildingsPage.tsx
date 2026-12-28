@@ -1,5 +1,6 @@
 import { type FormEvent, useEffect, useState } from "react";
 import { api } from "../lib/api";
+import { useAuth } from "../lib/auth";
 
 type Building = {
   id: string;
@@ -15,6 +16,9 @@ type Building = {
 };
 
 export function BuildingsPage() {
+  const { user } = useAuth();
+  const canCreate =
+    user?.role === "ADMIN" || user?.role === "PLATFORM_SUPER_ADMIN";
   const [buildings, setBuildings] = useState<Building[]>([]);
   const [name, setName] = useState("");
   const [address, setAddress] = useState("");
@@ -70,33 +74,37 @@ export function BuildingsPage() {
   }
 
   return (
-    <div className="grid gap-6 lg:grid-cols-[360px_1fr]">
-      <form
-        onSubmit={onCreate}
-        className="space-y-3 rounded-xl border border-grey bg-surface p-5"
-      >
-        <h2 className="font-semibold text-charcoal">Add building</h2>
-        <input
-          className="w-full rounded-md border border-grey px-3 py-3"
-          placeholder="Name"
-          value={name}
-          onChange={(e) => setName(e.target.value)}
-          required
-        />
-        <input
-          className="w-full rounded-md border border-grey px-3 py-3"
-          placeholder="Address"
-          value={address}
-          onChange={(e) => setAddress(e.target.value)}
-          required
-        />
-        <button
-          type="submit"
-          className="w-full rounded-md bg-bronze hover:bg-bronze-dark px-4 py-3 text-white"
+    <div
+      className={`grid gap-6 ${canCreate ? "lg:grid-cols-[360px_1fr]" : ""}`}
+    >
+      {canCreate && (
+        <form
+          onSubmit={onCreate}
+          className="space-y-3 rounded-xl border border-grey bg-surface p-5"
         >
-          Create
-        </button>
-      </form>
+          <h2 className="font-semibold text-charcoal">Add building</h2>
+          <input
+            className="w-full rounded-md border border-grey px-3 py-3"
+            placeholder="Name"
+            value={name}
+            onChange={(e) => setName(e.target.value)}
+            required
+          />
+          <input
+            className="w-full rounded-md border border-grey px-3 py-3"
+            placeholder="Address"
+            value={address}
+            onChange={(e) => setAddress(e.target.value)}
+            required
+          />
+          <button
+            type="submit"
+            className="w-full rounded-md bg-bronze hover:bg-bronze-dark px-4 py-3 text-white"
+          >
+            Create
+          </button>
+        </form>
+      )}
 
       <div className="space-y-3">
         {error ? <p className="text-sm text-red-600">{error}</p> : null}

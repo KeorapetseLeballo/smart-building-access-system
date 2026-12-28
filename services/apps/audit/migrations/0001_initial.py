@@ -7,7 +7,6 @@ from django.db import migrations, models
 
 
 class Migration(migrations.Migration):
-
     initial = True
 
     dependencies = [
@@ -16,19 +15,42 @@ class Migration(migrations.Migration):
 
     operations = [
         migrations.CreateModel(
-            name='AuditLog',
+            name="AuditLog",
             fields=[
-                ('id', models.CharField(default=apps.common.ids.generate_cuid, editable=False, max_length=36, primary_key=True, serialize=False)),
-                ('action', models.CharField(max_length=64)),
-                ('entity_type', models.CharField(max_length=64)),
-                ('entity_id', models.CharField(blank=True, max_length=36, null=True)),
-                ('metadata', models.JSONField(blank=True, null=True)),
-                ('created_at', models.DateTimeField(auto_now_add=True, db_index=True)),
-                ('actor_user', models.ForeignKey(blank=True, null=True, on_delete=django.db.models.deletion.SET_NULL, related_name='audit_logs', to=settings.AUTH_USER_MODEL)),
+                (
+                    "id",
+                    models.CharField(
+                        default=apps.common.ids.generate_cuid,
+                        editable=False,
+                        max_length=36,
+                        primary_key=True,
+                        serialize=False,
+                    ),
+                ),
+                ("action", models.CharField(max_length=64)),
+                ("entity_type", models.CharField(max_length=64)),
+                ("entity_id", models.CharField(blank=True, max_length=36, null=True)),
+                ("metadata", models.JSONField(blank=True, null=True)),
+                ("created_at", models.DateTimeField(auto_now_add=True, db_index=True)),
+                (
+                    "actor_user",
+                    models.ForeignKey(
+                        blank=True,
+                        null=True,
+                        on_delete=django.db.models.deletion.SET_NULL,
+                        related_name="audit_logs",
+                        to=settings.AUTH_USER_MODEL,
+                    ),
+                ),
             ],
             options={
-                'db_table': 'audit_logs',
-                'indexes': [models.Index(fields=['entity_type', 'entity_id'], name='audit_logs_entity__d4c2e5_idx'), models.Index(fields=['actor_user'], name='audit_logs_actor_u_6a2681_idx')],
+                "db_table": "audit_logs",
+                "indexes": [
+                    models.Index(
+                        fields=["entity_type", "entity_id"], name="audit_logs_entity__d4c2e5_idx"
+                    ),
+                    models.Index(fields=["actor_user"], name="audit_logs_actor_u_6a2681_idx"),
+                ],
             },
         ),
     ]

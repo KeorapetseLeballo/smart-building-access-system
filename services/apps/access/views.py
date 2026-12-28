@@ -35,9 +35,7 @@ class InvitationListCreateView(APIView):
         else:
             serializer = CreateVisitorInvitationSerializer(data=request.data)
             serializer.is_valid(raise_exception=True)
-            invitation, code = create_visitor_invitation(
-                request.user.id, serializer.validated_data
-            )
+            invitation, code = create_visitor_invitation(request.user.id, serializer.validated_data)
         invitation = (
             type(invitation)
             .objects.select_related("visitor", "building", "credential")
