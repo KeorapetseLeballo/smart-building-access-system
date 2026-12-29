@@ -42,6 +42,20 @@ def save_visitor_photo_bytes(
     return _save_local(relative_path, photo)
 
 
+def delete_visitor_photo_bytes(storage_path: str) -> None:
+    if not storage_path:
+        return
+    backend = getattr(settings, "FILE_STORAGE_BACKEND", "local")
+    if backend == "supabase":
+        _delete_supabase(storage_path)
+        return
+    absolute = Path(settings.MEDIA_ROOT) / storage_path
+    try:
+        absolute.unlink(missing_ok=True)
+    except OSError as exc:
+        logger.warning("Could not delete local visitor photo %s: %s", storage_path, exc)
+
+
 def create_signed_photo_url(storage_path: str) -> str | None:
     backend = getattr(settings, "FILE_STORAGE_BACKEND", "local")
     if backend != "supabase":
@@ -85,6 +99,22 @@ def _upload_supabase(relative_path: str, photo: UploadedFile) -> str:
         logger.error("Supabase storage upload failed: %s %s", exc.code, detail)
         raise GatePassError("Failed to store visitor photograph", 500) from exc
     return relative_path.replace("\\", "/")
+
+
+def _delete_supabase(storage_path: str) -> None:
+    bucket = getattr(settings, "SUPABASE_STORAGE_BUCKET", "visitor-photos")
+    base = settings.SUPABASE_URL.rstrip("/")
+    url = f"{base}/storage/v1/object/{bucket}"
+    payload = json.dumps({"prefixes": [storage_path]}).encode()
+    headers = _supabase_headers()
+    headers["Content-Type"] = "application/json"
+    req = urllib.request.Request(url, data=payload, headers=headers, method="DELETE")
+    try:
+        with urllib.request.urlopen(req, timeout=15) as resp:
+            resp.read()
+    except urllib.error.HTTPError as exc:
+        detail = exc.read().decode() if exc.fp else ""
+        logger.warning("Supabase storage delete failed: %s %s", exc.code, detail)
 
 
 def _sign_supabase(storage_path: str) -> str:

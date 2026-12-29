@@ -27,7 +27,7 @@ export SUPABASE_JWT_SECRET="${JWT_SECRET:-${SUPABASE_JWT_SECRET:-super-secret-jw
 export SUPABASE_SERVICE_ROLE_KEY="${SERVICE_ROLE_KEY:-${SECRET_KEY:-${SUPABASE_SERVICE_ROLE_KEY:-}}}"
 export VITE_SUPABASE_ANON_KEY="${ANON_KEY:-${PUBLISHABLE_KEY:-${VITE_SUPABASE_ANON_KEY:-}}}"
 
-unset COMPOSE_PROFILES || true
+export COMPOSE_PROFILES=
 docker compose -f docker-compose.yml -f docker-compose.supabase.yml up --build -d
 
 echo

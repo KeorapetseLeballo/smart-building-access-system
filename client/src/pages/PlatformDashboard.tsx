@@ -16,6 +16,7 @@ export function PlatformDashboard() {
   const [name, setName] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
+  const [creating, setCreating] = useState(false);
 
   async function refresh() {
     setLoading(true);
@@ -36,6 +37,8 @@ export function PlatformDashboard() {
 
   async function onCreate(event: FormEvent) {
     event.preventDefault();
+    if (creating) return;
+    setCreating(true);
     try {
       await api("/organisations/", {
         method: "POST",
@@ -46,6 +49,8 @@ export function PlatformDashboard() {
       await refresh();
     } catch (err) {
       push(err instanceof Error ? err.message : "Failed", "error");
+    } finally {
+      setCreating(false);
     }
   }
 
@@ -70,9 +75,10 @@ export function PlatformDashboard() {
         </label>
         <button
           type="submit"
-          className="rounded-md bg-bronze px-4 py-2 text-white hover:bg-bronze-dark"
+          disabled={creating}
+          className="rounded-md bg-bronze px-4 py-2 text-white hover:bg-bronze-dark disabled:opacity-60"
         >
-          Create
+          {creating ? "Creating…" : "Create"}
         </button>
       </form>
       <DataTable

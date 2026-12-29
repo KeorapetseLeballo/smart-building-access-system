@@ -1,6 +1,6 @@
 from apps.accounts.permissions import managed_building_ids, user_can_access_building
 from apps.audit.services import write_audit_log
-from apps.buildings.models import BuildingManager, BuildingResident, BuildingSecurity
+from apps.buildings.models import Building, BuildingManager, BuildingResident, BuildingSecurity
 from apps.common.exceptions import GatePassError
 
 
@@ -8,6 +8,12 @@ def _assert_manage_building(actor, building_id: str) -> None:
     if not user_can_access_building(actor, building_id):
         if building_id not in managed_building_ids(actor):
             raise GatePassError("You cannot manage that building", 403)
+    try:
+        building = Building.objects.get(id=building_id)
+    except Building.DoesNotExist as exc:
+        raise GatePassError("Building not found", 404) from exc
+    if not building.is_active:
+        raise GatePassError("Cannot assign users to inactive buildings", 400)
 
 
 def assign_resident(building_id: str, user_id: str, unit_number: str, actor):

@@ -1,4 +1,5 @@
-from datetime import timedelta
+from datetime import UTC, datetime, timedelta
+from unittest.mock import patch
 
 import pytest
 from django.utils import timezone
@@ -8,12 +9,13 @@ from apps.access.codes import code_lookup_hash, hash_access_code
 from apps.access.models import (
     AccessCredential,
     AccessEvent,
+    AccessEventType,
     Invitation,
     InvitationStatus,
     InvitationType,
     Visitor,
 )
-from apps.access.security_services import record_entry
+from apps.access.security_services import get_security_metrics, record_entry
 from apps.accounts.models import Role, User
 from apps.buildings.models import (
     AccessPolicy,
@@ -189,3 +191,27 @@ def test_no_early_entry_before_valid_from(world):
     client = _auth_client(world["security_a"])
     response = client.post("/api/v1/security/codes/lookup/", {"code": code}, format="json")
     assert response.status_code == 400
+
+
+@pytest.mark.django_db
+def test_security_metrics_use_south_african_day_boundary(world):
+    invitation, _code = _make_invitation(
+        world["building_a"], world["resident"], status=InvitationStatus.ENTERED
+    )
+    event = AccessEvent.objects.create(
+        invitation=invitation,
+        visitor=invitation.visitor,
+        security_user=world["security_a"],
+        event_type=AccessEventType.ENTRY,
+    )
+    # 23:30 SAST on 27 Dec is still the previous South African day,
+    # but already 21:30 UTC on 27 Dec — UTC-day metrics would count it on 28 Dec 01:00 SAST.
+    AccessEvent.objects.filter(id=event.id).update(
+        event_timestamp=datetime(2026, 12, 27, 21, 30, tzinfo=UTC)
+    )
+    frozen_now = datetime(2026, 12, 27, 23, 0, tzinfo=UTC)  # 01:00 SAST on 28 Dec
+
+    with patch("apps.access.security_services.dj_timezone.now", return_value=frozen_now):
+        metrics = get_security_metrics(world["security_a"])
+
+    assert metrics["entries_today"] == 0

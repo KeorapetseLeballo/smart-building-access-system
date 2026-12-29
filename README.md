@@ -96,8 +96,8 @@ bash scripts/dev-mode-b.sh
 Or manually:
 
 ```bash
-# Unset COMPOSE_PROFILES so Compose Postgres is not started
-unset COMPOSE_PROFILES
+# Empty COMPOSE_PROFILES so Compose does not reload with-db from .env
+export COMPOSE_PROFILES=
 
 # Export keys from `supabase status -o env` (JWT secret, service role, anon key), then:
 docker compose -f docker-compose.yml -f docker-compose.supabase.yml up --build -d
@@ -222,10 +222,18 @@ npm run dev
 
 Optional Celery worker:
 
+Mode A:
+
 ```bash
 cd services
 poetry run celery -A config worker -l info
 # or: docker compose --profile workers up -d worker
+```
+
+Mode B (load the Supabase override and the workers profile):
+
+```bash
+docker compose -f docker-compose.yml -f docker-compose.supabase.yml --profile workers up -d worker
 ```
 
 ---
@@ -286,8 +294,8 @@ Frontend must match: `VITE_AUTH_PROVIDER=local` or `supabase`.
 cd services && poetry run pytest
 
 # Frontend
-cd client && npm run lint
-cd client && npm run build
+(cd client && npm run lint)
+(cd client && npm run build)
 
 # API schema UI
 open http://127.0.0.1:8000/api/v1/docs/

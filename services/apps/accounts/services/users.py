@@ -12,6 +12,7 @@ from apps.buildings.models import (
     BuildingManager,
     BuildingResident,
     BuildingSecurity,
+    Organisation,
 )
 from apps.common.exceptions import GatePassError
 
@@ -113,6 +114,27 @@ def _allowed_building_ids_for_actor(actor) -> set[str] | None:
     return set(managed_building_ids(actor))
 
 
+def _resolve_organisation_id(data: dict, actor) -> str | None:
+    submitted = data.get("organisation_id")
+    if is_platform_super_admin(actor):
+        if submitted:
+            if not Organisation.objects.filter(id=submitted).exists():
+                raise GatePassError("Organisation not found", 404)
+            return submitted
+        return getattr(actor, "organisation_id", None)
+
+    actor_org = getattr(actor, "organisation_id", None)
+    if submitted and submitted != actor_org:
+        raise GatePassError("You cannot assign users to that organisation", 403)
+    return actor_org
+
+
+def _replace_scoped_assignments(queryset, allowed: set[str] | None) -> None:
+    if allowed is not None:
+        queryset = queryset.filter(building_id__in=allowed)
+    queryset.delete()
+
+
 @transaction.atomic
 def create_user(data: dict, actor) -> User:
     role = data["role"]
@@ -126,7 +148,7 @@ def create_user(data: dict, actor) -> User:
         raise GatePassError("A user with that email already exists", 409)
 
     allowed = _allowed_building_ids_for_actor(actor)
-    organisation_id = data.get("organisation_id") or getattr(actor, "organisation_id", None)
+    organisation_id = _resolve_organisation_id(data, actor)
 
     if role == Role.RESIDENT:
         assignments = data.get("building_assignments") or []
@@ -211,7 +233,7 @@ def update_user(user_id: str, data: dict, actor) -> User:
         if not assignments:
             raise GatePassError("Residents must be assigned to at least one building")
         _assert_active_buildings([a["building_id"] for a in assignments], allowed_ids=allowed)
-        BuildingResident.objects.filter(user=user).delete()
+        _replace_scoped_assignments(BuildingResident.objects.filter(user=user), allowed)
         for item in assignments:
             BuildingResident.objects.create(
                 building_id=item["building_id"],
@@ -225,7 +247,7 @@ def update_user(user_id: str, data: dict, actor) -> User:
             if not building_ids:
                 raise GatePassError("Security personnel must be assigned to at least one building")
             _assert_active_buildings(building_ids, allowed_ids=allowed)
-            BuildingSecurity.objects.filter(user=user).delete()
+            _replace_scoped_assignments(BuildingSecurity.objects.filter(user=user), allowed)
             for building_id in building_ids:
                 BuildingSecurity.objects.create(building_id=building_id, user=user)
         elif user.role == Role.BUILDING_MANAGER:
@@ -235,7 +257,7 @@ def update_user(user_id: str, data: dict, actor) -> User:
             if not building_ids:
                 raise GatePassError("Building managers must be assigned to at least one building")
             _assert_active_buildings(building_ids, allowed_ids=allowed)
-            BuildingManager.objects.filter(user=user).delete()
+            _replace_scoped_assignments(BuildingManager.objects.filter(user=user), allowed)
             for building_id in building_ids:
                 BuildingManager.objects.create(building_id=building_id, user=user)
         else:

@@ -126,6 +126,7 @@ class Command(BaseCommand):
         link_supabase = options["link_supabase"]
         if User.objects.filter(email="admin@gatepass.local").exists() and not options["force"]:
             self._repair_org_admin_links()
+            self._ensure_missing_demo_staff()
             if link_supabase:
                 self._link_existing_users()
                 self._ensure_storage_bucket()
@@ -136,6 +137,7 @@ class Command(BaseCommand):
             self.stdout.write("Demo data already present; skipping seed (use --force to reset).")
             return
 
+        photo_paths: list[str] = []
         if options["force"]:
             from apps.access.models import (
                 AccessCredential,
@@ -146,6 +148,9 @@ class Command(BaseCommand):
             )
             from apps.notifications.models import Notification
 
+            photo_paths = [
+                path for path in VisitorPhoto.objects.values_list("storage_path", flat=True) if path
+            ]
             VisitorPhoto.objects.all().delete()
             AccessEvent.objects.all().delete()
             AccessCredential.objects.all().delete()
@@ -236,6 +241,9 @@ class Command(BaseCommand):
             )
             BuildingSecurity.objects.create(building=building, user=user)
 
+        if photo_paths:
+            transaction.on_commit(lambda paths=photo_paths: self._delete_stored_photos(paths))
+
         if link_supabase:
             self._link_existing_users()
             self._ensure_storage_bucket()
@@ -256,10 +264,61 @@ class Command(BaseCommand):
         count = orphaned.update(organisation_id=org.id)
         if count:
             self.stdout.write(
-                self.style.WARNING(
-                    f"Linked {count} organisation admin(s) to {org.name} ({org.id})"
-                )
+                self.style.WARNING(f"Linked {count} organisation admin(s) to {org.name} ({org.id})")
             )
+
+    def _ensure_missing_demo_staff(self) -> None:
+        """Create missing platform/manager demo accounts without resetting existing rows."""
+        org = Organisation.objects.order_by("created_at").first()
+        if org is None:
+            org = Organisation.objects.create(name="Africrest Properties", is_active=True)
+
+        platform, created = User.objects.get_or_create(
+            email="platform@gatepass.local",
+            defaults={
+                "full_name": "Platform Super Admin",
+                "role": Role.PLATFORM_SUPER_ADMIN,
+                "is_staff": True,
+                "is_superuser": True,
+            },
+        )
+        if created:
+            platform.set_password(DEMO_PASSWORD)
+            platform.save(update_fields=["password", "updated_at"])
+            self.stdout.write("Created missing demo user platform@gatepass.local")
+
+        manager, created = User.objects.get_or_create(
+            email="manager@gatepass.local",
+            defaults={
+                "full_name": "Oakridge Building Manager",
+                "role": Role.BUILDING_MANAGER,
+                "organisation": org,
+            },
+        )
+        if created:
+            manager.set_password(DEMO_PASSWORD)
+            manager.save(update_fields=["password", "updated_at"])
+            self.stdout.write("Created missing demo user manager@gatepass.local")
+        elif manager.organisation_id is None:
+            manager.organisation = org
+            manager.save(update_fields=["organisation", "updated_at"])
+
+        oakridge = (
+            Building.objects.filter(name="Oakridge Residences").first()
+            or Building.objects.order_by("created_at").first()
+        )
+        if (
+            oakridge
+            and not BuildingManager.objects.filter(building=oakridge, user=manager).exists()
+        ):
+            BuildingManager.objects.create(building=oakridge, user=manager)
+            self.stdout.write(f"Assigned {manager.email} to {oakridge.name}")
+
+    def _delete_stored_photos(self, paths: list[str]) -> None:
+        from apps.access.services.storage import delete_visitor_photo_bytes
+
+        for path in paths:
+            delete_visitor_photo_bytes(path)
 
     def _ensure_storage_bucket(self) -> None:
         try:

@@ -3,7 +3,8 @@
 from __future__ import annotations
 
 import logging
-from datetime import UTC, datetime, timedelta
+from datetime import datetime, timedelta
+from zoneinfo import ZoneInfo
 
 from django.conf import settings
 from django.core.files.uploadedfile import UploadedFile
@@ -31,11 +32,13 @@ from apps.common.exceptions import GatePassError
 INVALID_CODE_MSG = "Invalid or expired access code"
 ALLOWED_PHOTO_TYPES = {"image/jpeg", "image/png", "image/webp"}
 PHOTO_EXT = {"image/jpeg": "jpg", "image/png": "png", "image/webp": "webp"}
+VISIT_TZ = ZoneInfo("Africa/Johannesburg")
 
 
-def _start_of_utc_day(moment: datetime | None = None) -> datetime:
+def _start_of_sa_day(moment: datetime | None = None) -> datetime:
     moment = moment or dj_timezone.now()
-    return datetime(moment.year, moment.month, moment.day, tzinfo=UTC)
+    local = moment.astimezone(VISIT_TZ)
+    return datetime(local.year, local.month, local.day, tzinfo=VISIT_TZ)
 
 
 def security_building_ids(security_user_id: str) -> list[str]:
@@ -680,7 +683,7 @@ def get_security_metrics(security_user, building_id: str | None = None) -> dict:
         .values("id", "name")
     )
     now = dj_timezone.now()
-    day_start = _start_of_utc_day(now)
+    day_start = _start_of_sa_day(now)
     day_end = day_start + timedelta(days=1)
 
     inside_qs = Invitation.objects.filter(

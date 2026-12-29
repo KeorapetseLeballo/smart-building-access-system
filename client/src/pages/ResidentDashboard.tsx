@@ -96,8 +96,12 @@ export function ResidentDashboard() {
 
   async function copyCode() {
     if (!code) return;
-    await navigator.clipboard.writeText(code);
-    push("Code copied", "success");
+    try {
+      await navigator.clipboard.writeText(code);
+      push("Code copied", "success");
+    } catch {
+      push("Could not copy automatically. Copy the visible code manually.", "error");
+    }
   }
 
   const deliveryMins = metrics?.buildings[0]?.deliveryValidityMinutes ?? 20;
@@ -257,7 +261,8 @@ export function ResidentDashboard() {
                 {inv.building.name} · {inv.invitationType.replaceAll("_", " ")}
               </p>
               <p className="text-xs text-muted">
-                Expires {new Date(inv.expiresAt).toLocaleString()}
+                Valid from {new Date(inv.validFrom).toLocaleString()} · Expires{" "}
+                {new Date(inv.expiresAt).toLocaleString()}
               </p>
             </div>
           ))
