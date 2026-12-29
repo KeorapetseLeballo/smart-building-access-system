@@ -16,4 +16,6 @@ def exception_handler(exc, context):
             return Response({"error": str(data["detail"])}, status=response.status_code)
         return Response({"error": "Request failed", "details": data}, status=response.status_code)
 
-    return Response({"error": "Unexpected server error"}, status=status.HTTP_500_INTERNAL_SERVER_ERROR)
+    return Response(
+        {"error": "Unexpected server error"}, status=status.HTTP_500_INTERNAL_SERVER_ERROR
+    )

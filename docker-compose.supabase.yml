@@ -13,9 +13,11 @@ services:
     environment:
       DATABASE_URL: postgresql://postgres:postgres@host.docker.internal:54322/postgres
       AUTH_PROVIDER: supabase
+      FILE_STORAGE_BACKEND: supabase
       SUPABASE_URL: http://host.docker.internal:54321
       SUPABASE_JWT_SECRET: ${SUPABASE_JWT_SECRET:-super-secret-jwt-token-with-at-least-32-characters-long}
       SUPABASE_SERVICE_ROLE_KEY: ${SUPABASE_SERVICE_ROLE_KEY:-}
+      SUPABASE_STORAGE_BUCKET: visitor-photos
 
   worker:
     extra_hosts:
@@ -23,6 +25,15 @@ services:
     environment:
       DATABASE_URL: postgresql://postgres:postgres@host.docker.internal:54322/postgres
       AUTH_PROVIDER: supabase
+      FILE_STORAGE_BACKEND: supabase
       SUPABASE_URL: http://host.docker.internal:54321
       SUPABASE_JWT_SECRET: ${SUPABASE_JWT_SECRET:-super-secret-jwt-token-with-at-least-32-characters-long}
       SUPABASE_SERVICE_ROLE_KEY: ${SUPABASE_SERVICE_ROLE_KEY:-}
+      SUPABASE_STORAGE_BUCKET: visitor-photos
+
+  client:
+    environment:
+      VITE_API_URL: http://127.0.0.1:8000/api/v1
+      VITE_AUTH_PROVIDER: supabase
+      VITE_SUPABASE_URL: http://127.0.0.1:54321
+      VITE_SUPABASE_ANON_KEY: ${VITE_SUPABASE_ANON_KEY:-}

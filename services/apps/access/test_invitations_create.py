@@ -7,14 +7,15 @@ from rest_framework.test import APIClient
 
 from apps.access.models import Invitation
 from apps.accounts.models import Role, User
-from apps.buildings.models import AccessPolicy, Building, BuildingResident
+from apps.buildings.models import AccessPolicy, Building, BuildingResident, Organisation
 
 VISIT_TZ = ZoneInfo("Africa/Johannesburg")
 
 
 @pytest.fixture
 def resident_world(db):
-    building = Building.objects.create(name="Tower", address="1 Main")
+    org = Organisation.objects.create(name="Invite Org")
+    building = Building.objects.create(organisation=org, name="Tower", address="1 Main")
     AccessPolicy.objects.create(building=building, max_visitor_stay_days=7)
     resident = User.objects.create_user(
         email="res-invite@test.local",

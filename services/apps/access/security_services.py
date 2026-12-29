@@ -3,8 +3,8 @@
 from __future__ import annotations
 
 import logging
-from datetime import UTC, datetime, timedelta
-from pathlib import Path
+from datetime import datetime, timedelta
+from zoneinfo import ZoneInfo
 
 from django.conf import settings
 from django.core.files.uploadedfile import UploadedFile
@@ -28,16 +28,17 @@ from apps.access.rate_limit import enforce_verify_rate_limit
 from apps.audit.services import write_audit_log
 from apps.buildings.models import Building, BuildingResident, BuildingSecurity
 from apps.common.exceptions import GatePassError
-from apps.common.ids import generate_cuid
 
 INVALID_CODE_MSG = "Invalid or expired access code"
 ALLOWED_PHOTO_TYPES = {"image/jpeg", "image/png", "image/webp"}
 PHOTO_EXT = {"image/jpeg": "jpg", "image/png": "png", "image/webp": "webp"}
+VISIT_TZ = ZoneInfo("Africa/Johannesburg")
 
 
-def _start_of_utc_day(moment: datetime | None = None) -> datetime:
+def _start_of_sa_day(moment: datetime | None = None) -> datetime:
     moment = moment or dj_timezone.now()
-    return datetime(moment.year, moment.month, moment.day, tzinfo=UTC)
+    local = moment.astimezone(VISIT_TZ)
+    return datetime(local.year, local.month, local.day, tzinfo=VISIT_TZ)
 
 
 def security_building_ids(security_user_id: str) -> list[str]:
@@ -249,6 +250,8 @@ def _save_entry_photo(
     photo: UploadedFile,
     captured_by_id: str,
 ) -> VisitorPhoto:
+    from apps.access.services.storage import build_photo_relative_path, save_visitor_photo_bytes
+
     max_bytes = getattr(settings, "ENTRY_PHOTO_MAX_BYTES", 5 * 1024 * 1024)
     content_type = (photo.content_type or "").lower()
     if content_type not in ALLOWED_PHOTO_TYPES:
@@ -263,20 +266,20 @@ def _save_entry_photo(
         raise GatePassError("Uploaded file is not a valid image", 400) from exc
     photo.seek(0)
 
-    ext = PHOTO_EXT[content_type]
-    relative = (
-        Path("visitor_photos") / invitation.building_id / invitation.id / f"{generate_cuid()}.{ext}"
+    building = invitation.building
+    organisation_id = getattr(building, "organisation_id", None) or "unknown"
+    relative = build_photo_relative_path(
+        organisation_id=organisation_id,
+        building_id=invitation.building_id,
+        invitation_id=invitation.id,
+        content_type=content_type,
     )
-    absolute = Path(settings.MEDIA_ROOT) / relative
-    absolute.parent.mkdir(parents=True, exist_ok=True)
-    with absolute.open("wb") as dest:
-        for chunk in photo.chunks():
-            dest.write(chunk)
+    storage_path = save_visitor_photo_bytes(relative_path=relative, photo=photo)
 
     return VisitorPhoto.objects.create(
         invitation=invitation,
         access_event=access_event,
-        storage_path=str(relative).replace("\\", "/"),
+        storage_path=storage_path,
         captured_by_id=captured_by_id,
     )
 
@@ -680,7 +683,7 @@ def get_security_metrics(security_user, building_id: str | None = None) -> dict:
         .values("id", "name")
     )
     now = dj_timezone.now()
-    day_start = _start_of_utc_day(now)
+    day_start = _start_of_sa_day(now)
     day_end = day_start + timedelta(days=1)
 
     inside_qs = Invitation.objects.filter(

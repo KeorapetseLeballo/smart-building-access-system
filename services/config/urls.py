@@ -32,8 +32,10 @@ from apps.buildings.views import (
     AccessPolicyView,
     BuildingDetailView,
     BuildingListCreateView,
+    BuildingManagerAssignView,
     BuildingResidentAssignView,
     BuildingSecurityAssignView,
+    OrganisationListCreateView,
 )
 from apps.notifications.views import (
     NotificationListView,
@@ -55,6 +57,7 @@ urlpatterns = [
     path("api/v1/dashboard/", DashboardView.as_view()),
     path("api/v1/users/", UserListCreateView.as_view()),
     path("api/v1/users/<str:user_id>/", UserDetailView.as_view()),
+    path("api/v1/organisations/", OrganisationListCreateView.as_view()),
     path("api/v1/buildings/", BuildingListCreateView.as_view()),
     path("api/v1/buildings/<str:building_id>/", BuildingDetailView.as_view()),
     path(
@@ -63,6 +66,7 @@ urlpatterns = [
     ),
     path("api/v1/building-residents/", BuildingResidentAssignView.as_view()),
     path("api/v1/building-security/", BuildingSecurityAssignView.as_view()),
+    path("api/v1/building-managers/", BuildingManagerAssignView.as_view()),
     path("api/v1/invitations/", InvitationListCreateView.as_view()),
     path("api/v1/invitations/<str:invitation_id>/", InvitationDetailView.as_view()),
     path("api/v1/resident/metrics/", ResidentMetricsView.as_view()),

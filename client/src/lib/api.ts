@@ -3,7 +3,12 @@ const API_BASE = import.meta.env.VITE_API_URL ?? "http://127.0.0.1:8000/api/v1";
 export const AUTH_PROVIDER =
   (import.meta.env.VITE_AUTH_PROVIDER as string | undefined) ?? "local";
 
-export type Role = "ADMIN" | "RESIDENT" | "SECURITY";
+export type Role =
+  | "PLATFORM_SUPER_ADMIN"
+  | "ADMIN"
+  | "BUILDING_MANAGER"
+  | "RESIDENT"
+  | "SECURITY";
 
 export type User = {
   id: string;
@@ -12,6 +17,8 @@ export type User = {
   phone: string | null;
   role: Role;
   isActive: boolean;
+  organisationId?: string | null;
+  organisationName?: string | null;
 };
 
 type ApiError = { error?: string; details?: unknown };
